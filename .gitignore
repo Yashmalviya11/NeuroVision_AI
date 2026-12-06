@@ -4,32 +4,29 @@ __pycache__/
 *.pyo
 *.pyd
 
-# Virtual Environment
+# Virtual environments / secrets
 venv/
+.venv/
+env/
 .env
+.streamlit/secrets.toml
 
-# VS Code
+# Editors / OS
 .vscode/
-
-# Jupyter
 .ipynb_checkpoints/
-
-
-# Outputs
-outputs/
-
-# Logs
-*.log
-
-# OS Files
 .DS_Store
 Thumbs.db
 
-# Dataset
-dataset/    
+# Training outputs and logs
+outputs/
+*.log
 
-# Database
+# Large / private files
+dataset/
+models/*.pth
+*.pt
+*.pth
+
+# Patient data and generated reports (never commit these)
 *.db
-
-# Generated Reports
 *_report.pdf

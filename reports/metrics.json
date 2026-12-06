@@ -1,0 +1,47 @@
+{
+    "accuracy": 69.51,
+    "precision": 67.31,
+    "recall": 61.17,
+    "f1_score": 63.51,
+    "average": "macro",
+    "qwk": 0.583,
+    "roc_auc_macro": 0.875,
+    "ece": 0.051,
+    "n_test": 1279,
+    "classes": [
+        "MildDemented",
+        "ModerateDemented",
+        "NonDemented",
+        "VeryMildDemented"
+    ],
+    "per_class": {
+        "MildDemented": {
+            "precision": 63.35,
+            "recall": 56.98,
+            "f1": 60.0,
+            "auc": 0.878,
+            "support": 179
+        },
+        "ModerateDemented": {
+            "precision": 66.67,
+            "recall": 50.0,
+            "f1": 57.14,
+            "auc": 0.958,
+            "support": 12
+        },
+        "NonDemented": {
+            "precision": 71.78,
+            "recall": 85.47,
+            "f1": 78.03,
+            "auc": 0.851,
+            "support": 640
+        },
+        "VeryMildDemented": {
+            "precision": 67.44,
+            "recall": 52.23,
+            "f1": 58.87,
+            "auc": 0.813,
+            "support": 448
+        }
+    }
+}

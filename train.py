@@ -1,129 +1,50 @@
+"""Example training script. Adapt paths/hyper-parameters, keep MODEL_PATH the same as predict.py uses."""
+import random
+
+import numpy as np
+import torch
+import torch.nn as nn
+
 from utils.dataset import get_dataloaders
 from utils.model_loader import load_model
 from utils.trainer import train_model
 
-import torch
-import torch.nn as nn
-import torch.optim as optim
-
+SEED = 42
 TRAIN_DIR = "dataset/train"
 TEST_DIR = "dataset/test"
-
-IMAGE_SIZE = 224
-BATCH_SIZE = 4    
-EPOCHS = 30
-LEARNING_RATE = 1e-4
-
-MODEL_SAVE_PATH = "models/best_model.pth"
+MODEL_PATH = "models/best_model.pth"   # <- must match the path your predict.py loads
+EPOCHS = 20
+BATCH_SIZE = 32
+LR = 1e-4
 
 
 def main():
+    random.seed(SEED)
+    np.random.seed(SEED)
+    torch.manual_seed(SEED)
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    print("Device:", device)
 
-    print("=" * 60)
-    print("NeuroVision AI - Vision Transformer Training")
-    print("=" * 60)
-    print(f"Using Device : {device}")
-    print("=" * 60)
+    train_loader, val_loader, test_loader, classes, class_weights = get_dataloaders(
+        TRAIN_DIR, TEST_DIR, batch_size=BATCH_SIZE
+    )
+    print("Classes:", classes)
+    print("Class weights:", class_weights.tolist())
 
-    # -----------------------------
-    # Load Dataset
-    # -----------------------------
-    train_loader, test_loader, class_names = get_dataloaders(
-        TRAIN_DIR,
-        TEST_DIR,
-        IMAGE_SIZE,
-        BATCH_SIZE,
-        num_workers=0
+    model = load_model(len(classes)).to(device)
+
+    criterion = nn.CrossEntropyLoss(weight=class_weights.to(device))
+    optimizer = torch.optim.AdamW(model.parameters(), lr=LR, weight_decay=1e-2)
+    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
+        optimizer, mode="min", factor=0.5, patience=2
     )
 
-    print("\nDetected Classes:")
-    print(class_names)
-
-    print(f"\nTrain Images  : {len(train_loader.dataset)}")
-    print(f"Test Images   : {len(test_loader.dataset)}")
-    print(f"Train Batches : {len(train_loader)}")
-    print(f"Test Batches  : {len(test_loader)}")
-
-    # -----------------------------
-    # Test DataLoader
-    # -----------------------------
-    print("\nTesting DataLoader...")
-
-    images, labels = next(iter(train_loader))
-
-    print("DataLoader Working")
-    print("Image Shape :", images.shape)
-    print("Label Shape :", labels.shape)
-
-    # -----------------------------
-    # Load Model
-    # -----------------------------
-    print("\nLoading Vision Transformer...")
-
-    model = load_model(len(class_names))
-    model = model.to(device)
-
-    print("Model Loaded Successfully!")
-
-    print(model.head)
-
-    # -----------------------------
-    # Test GPU Forward Pass
-    # -----------------------------
-    print("\nTesting GPU Forward Pass...")
-
-    images = images.to(device)
-
-    with torch.no_grad():
-        outputs = model(images)
-
-    print("GPU Forward Pass Successful")
-    print("Output Shape :", outputs.shape)
-    
-    criterion = nn.CrossEntropyLoss()
-    
-    # -----------------------------
-    # Optimizer
-    # -----------------------------
-    optimizer = optim.AdamW(
-        model.parameters(),
-        lr=LEARNING_RATE
-    )
-
-    # -----------------------------
-    # Scheduler
-    # -----------------------------
-    scheduler = optim.lr_scheduler.ReduceLROnPlateau(
-        optimizer,
-        mode="min",
-        factor=0.5,
-        patience=3,
-        min_lr=1e-4
-    )
-
-    print("\nOptimizer : AdamW")
-    print("Loss      : CrossEntropyLoss")
-    print("Scheduler : ReduceLROnPlateau")
-
-    print("\nEverything Loaded Successfully.")
-    print("=" * 60)
-
-    # -----------------------------
-    # Start Training
-    # -----------------------------
     train_model(
-        model=model,
-        train_loader=train_loader,
-        val_loader=test_loader,
-        criterion=criterion,
-        optimizer=optimizer,
-        scheduler=scheduler,
-        device=device,
-        epochs=EPOCHS,
-        model_save_path=MODEL_SAVE_PATH
+        model, train_loader, val_loader, criterion, optimizer, scheduler,
+        device, EPOCHS, MODEL_PATH, class_names=classes,
     )
+    print("Now run:  python evaluate_model.py")
 
 
 if __name__ == "__main__":
